@@ -1,0 +1,16 @@
+const header=document.querySelector('.site-header');
+addEventListener('scroll',()=>header.classList.toggle('scrolled',scrollY>40),{passive:true});
+const btn=document.querySelector('[data-menu-toggle]'),menu=document.querySelector('[data-mobile-menu]');
+btn.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;btn.setAttribute('aria-expanded',open);btn.setAttribute('aria-label',open?'Close menu':'Open menu');btn.innerHTML=open?'<i class="bi bi-x-lg"></i>':'<i class="bi bi-list"></i>';});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');btn.innerHTML='<i class="bi bi-list"></i>';}));
+const links=[...document.querySelectorAll('.main-nav a')];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>rio.observe(el));
+const lb=document.querySelector('.lightbox'),lbImg=lb.querySelector('img');
+document.querySelectorAll('.gallery button').forEach(b=>b.addEventListener('click',()=>{const img=b.querySelector('img');lbImg.src=img.dataset.full;lbImg.alt=img.alt;lb.hidden=false;lb.querySelector('.lb-close').focus();}));
+const closeLb=()=>{lb.hidden=true;lbImg.src='';};
+lb.querySelector('.lb-close').addEventListener('click',closeLb);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb();});
